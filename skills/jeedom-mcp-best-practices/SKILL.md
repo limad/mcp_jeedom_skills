@@ -61,8 +61,8 @@ la valeur absolue : ne pas les citer à l'utilisateur comme un chiffre fixe.
 | Besoin | Utiliser | Éviter |
 |---|---|---|
 | État d'un équipement précis | recherche ciblée (`state find` / `find_command`) avec `generic_type`/`jeeobject_name` | état complet puis filtrage côté agent |
-| Vue d'ensemble narrative de la maison | `format=summary` (de l'ordre du K-token) | `format=json` par défaut (plusieurs fois plus lourd) |
-| Longue liste d'équipements/commandes | `format=compact` (tabulaire, dense) + pagination `limit`/`offset` + `only_active=true` | tout charger en JSON complet sans filtre |
+| Vue d'ensemble narrative de la maison | `format=summary` (de l'ordre du K-token) | `format=text` ou `json` (plusieurs fois plus lourds) |
+| Longue liste d'équipements/commandes | `format=compact` (défaut, dense) + pagination `limit`/`offset` + `only_active=true` | tout charger en JSON complet sans filtre |
 | Reposer la même requête (poll répété) | voir « Portée de l'ETag » ci-dessous — ne s'applique pas à tous les outils | renvoyer un `etag` à un outil qui n'en a jamais fourni (aucun effet) |
 | Savoir ce qui a changé récemment | action `changes` / `get_changes` (fenêtre en minutes) | re-tirer l'état complet pour comparer soi-même |
 | Lire/agir sur plusieurs commandes déjà identifiées | lecture/exécution `bulk` | boucler un appel par commande |
@@ -150,10 +150,13 @@ ids des commandes) ; `device_control` reste l'outil pour activer, renommer, dép
 - **Modifier, ajouter** : `build_action=update`, `eq_id` ; dans `commands[]`, avec `id` =
   commande modifiée, sans `id` = ajoutée. `configuration` de l'équipement : `autorefresh` (cron,
   ex. `*/5 * * * *`).
+- **Ordre des commandes** : `order` = rang voulu (1 = première) sur chaque commande à déplacer ;
+  les autres gardent leur ordre et comblent les places libres. Ex. mettre « État » en premier :
+  `commands=[{"id": 123, "order": 1}]`.
 - **Supprimer des commandes** : `build_action=cmd_remove`, `eq_id`, `cmd_ids`, `confirm=true` ;
   la réponse cite les scénarios qui les utilisent encore.
-- **Autres plugins** (Z-Wave, Frigate...) : seulement les réglages du core sur leurs commandes
-  existantes (`unite`, `isHistorized`, `minValue`/`maxValue`, `historizeRound`, `invertBinary`,
+- **Autres plugins** (Z-Wave, Frigate...) : nom, ordre et réglages du core sur leurs commandes
+  existantes (`name`, `order`, `unite`, `isHistorized`, `minValue`/`maxValue`, `historizeRound`, `invertBinary`,
   actions avant/après...). Ni création, ni type, ni configuration propre au plugin.
 
 Virtuel (`configuration` de la commande) :
